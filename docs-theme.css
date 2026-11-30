@@ -1,6 +1,6 @@
-/* 70s palette from stackcallr's pkgdown theme.
-   Navy #1B2A41, teal #2A6F77, brown #3E2A1E, gold #E8A33D,
-   orange #D2562B, brick #B83A4B, cream #F9F3E1 / #F2E6C2 */
+/* The Veldt palette (The Saturday Evening Post, September 23, 1950).
+   Savanna Gold #E68926, Lion Rust #BC4E22, Nursery Sky #588CBA,
+   Wall White #EEF2F0, Shade #292925 */
 
 @import url("https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;600&family=Ubuntu:ital,wght@0,400;0,500;1,400&family=Ubuntu+Mono:wght@400;700&display=swap");
 
@@ -35,42 +35,60 @@ kbd {
 /* Light mode */
 body {
   background-color: #FFFFFF;
-  color: #3E2A1E;
+  color: #292925;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  color: #1B2A41;
+  color: #292925;
 }
 
 a {
-  color: #2A6F77;
+  color: #BC4E22;
 }
 
 a:hover {
-  color: #D2562B;
+  color: #3D6F9C;
 }
 
-/* Burnt orange stripe under the navbar in both modes */
-.navbar {
-  border-bottom: 3px solid #D2562B;
+/* great-docs sets its link color variable on :root (black in light
+   mode) and loads after this file, so set the light values on body */
+body:not(.quarto-dark) {
+  --gd-link-color: #BC4E22;
+  --gd-active-link: #BC4E22;
 }
 
-/* Inline code: small brick red pill on cream */
+/* great-docs paints links inside paragraphs black ("p a"); keep them
+   Lion Rust in light mode */
+body:not(.quarto-dark) :is(p, li) a {
+  color: #BC4E22;
+}
+
+body:not(.quarto-dark) :is(p, li) a:hover {
+  color: #3D6F9C;
+}
+
+/* Savanna Gold stripe under the navbar in both modes (great-docs' own
+   .navbar rule loads later, so this needs more weight) */
+html body .navbar {
+  border-bottom: 3px solid #E68926 !important;
+}
+
+/* Inline code: small Lion Rust pill on softened Wall White */
 :not(pre) > code {
-  color: #B83A4B;
-  background-color: #F9F3E1;
+  color: #BC4E22;
+  background-color: #F5F7F6;
   padding: 0.1em 0.3em;
   border-radius: 0.25rem;
 }
 
-/* Code blocks: cream */
+/* Code blocks: softened Wall White */
 pre,
 div.sourceCode {
-  background-color: #F9F3E1 !important;
-  border: 1px solid rgba(62, 42, 30, 0.15);
+  background-color: #F5F7F6 !important;
+  border: 1px solid rgba(41, 41, 37, 0.15);
 }
 
 pre code {
@@ -80,85 +98,85 @@ pre code {
 /* Dark mode: great-docs sets both markers */
 body.quarto-dark,
 [data-bs-theme="dark"] body {
-  background-color: #1B2A41;
-  color: #F2E6C2;
+  background-color: #292925;
+  color: #EEF2F0;
 }
 
 body.quarto-dark :is(h1, h2, h3, h4) {
-  color: #F2E6C2;
+  color: #EEF2F0;
 }
 
 body.quarto-dark a {
-  color: #E8A33D;
+  color: #E68926;
 }
 
 body.quarto-dark a:hover {
-  color: #D2562B;
+  color: #588CBA;
 }
 
 body.quarto-dark :not(pre) > code {
-  color: #E8A33D;
-  background-color: rgba(242, 230, 194, 0.08);
+  color: #E68926;
+  background-color: rgba(238, 242, 240, 0.08);
 }
 
 body.quarto-dark pre,
 body.quarto-dark div.sourceCode {
-  background-color: rgba(242, 230, 194, 0.06) !important;
-  border-color: rgba(242, 230, 194, 0.15);
+  background-color: rgba(238, 242, 240, 0.06) !important;
+  border-color: rgba(238, 242, 240, 0.15);
 }
 
 /* Mermaid: diagrams stay light (great-docs fixes the theme), so set
-   them on cream in both modes with a navy border */
+   them on Wall White in both modes with a Shade border */
 .cell-output-display:has(.mermaid-js) {
-  background: #F9F3E1;
-  border-color: rgba(27, 42, 65, 0.25);
+  background: #F5F7F6;
+  border-color: rgba(41, 41, 37, 0.25);
 }
 
 body.quarto-dark .cell-output-display:has(.mermaid-js) {
-  background: #F2E6C2;
-  border-color: #E8A33D;
+  background: #EEF2F0;
+  border-color: #E68926;
 }
 
 svg.mermaid-js .edgeLabel,
 svg.mermaid-js .edgeLabel p {
-  background-color: #F9F3E1 !important;
+  background-color: #F5F7F6 !important;
 }
 
-/* Dark page surfaces: navy instead of great-docs' near black */
+/* Dark page surfaces: Shade instead of great-docs' near black */
 html.quarto-dark,
 body.quarto-dark {
-  --gd-bg-primary: #1B2A41;
-  --gd-bg-secondary: #22344F;
-  --gd-bg-tertiary: #2A3D5A;
-  --gd-sidebar-bg: #1B2A41;
-  --gd-navbar-bg: #3E2A1E;
-  --gd-text-primary: #F2E6C2;
-  --gd-link-color: #E8A33D;
-  --gd-active-link: #E8A33D;
-  --gd-code-bg: rgba(242, 230, 194, 0.08);
-  --gd-code-color: #E8A33D;
-  --gd-border-color: rgba(242, 230, 194, 0.15);
+  --gd-bg-primary: #292925;
+  --gd-bg-secondary: #31312D;
+  --gd-bg-tertiary: #3A3A35;
+  --gd-sidebar-bg: #292925;
+  --gd-navbar-bg: #1E1E1B;
+  --gd-text-primary: #EEF2F0;
+  --gd-link-color: #E68926;
+  --gd-active-link: #E68926;
+  --gd-code-bg: rgba(238, 242, 240, 0.08);
+  --gd-code-color: #E68926;
+  --gd-border-color: rgba(238, 242, 240, 0.15);
 }
 
 /* Diagram colors for nodes without their own style line. Diagrams keep
    these in dark mode too (a header script stops great-docs repainting
-   them), since they sit on a cream panel */
+   them), since they sit on a Wall White panel */
 :root,
 body,
 body.quarto-dark {
-  --mermaid-bg-color: #F9F3E1;
+  --mermaid-bg-color: #F5F7F6;
   --mermaid-node-bg-color: #FFFFFF;
-  --mermaid-node-fg-color: #3E2A1E;
-  --mermaid-fg-color: #3E2A1E;
-  --mermaid-fg-color--lighter: #6B5444;
-  --mermaid-fg-color--lightest: #9C8A7A;
-  --mermaid-edge-color: #3E2A1E;
-  --mermaid-label-bg-color: #F9F3E1;
-  --mermaid-label-fg-color: #3E2A1E;
+  --mermaid-node-fg-color: #292925;
+  --mermaid-fg-color: #292925;
+  --mermaid-fg-color--lighter: #5A5A55;
+  --mermaid-fg-color--lightest: #8A8A84;
+  --mermaid-edge-color: #292925;
+  --mermaid-label-bg-color: #F5F7F6;
+  --mermaid-label-fg-color: #292925;
 }
 
 /* great-docs paints every label <p> #333 in dark mode; let labels keep
-   their node's text color (white on teal) */
+   their node's text color */
 body.quarto-dark svg.mermaid-js .nodeLabel :is(p, code, span, div) {
   color: inherit !important;
 }

@@ -491,14 +491,14 @@ reference:
 #   dark: "#60a5fa"
 # navbar_color: null
 
-# 70s palette from stackcallr's pkgdown theme; fonts and the rest are in
-# docs-theme.css
+# The Veldt palette (The Saturday Evening Post, September 23, 1950); fonts
+# and the rest are in docs-theme.css
 accent_color:
-  light: "#2A6F77"
-  dark: "#E8A33D"
+  light: "#BC4E22"   # Lion Rust
+  dark: "#E68926"    # Savanna Gold
 navbar_color:
-  light: "#F9F3E1"
-  dark: "#3E2A1E"
+  light: "#EEF2F0"   # Wall White
+  dark: "#1E1E1B"    # Shade, deepened
 site:
   css: docs-theme.css
 
