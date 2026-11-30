@@ -180,3 +180,31 @@ body.quarto-dark {
 body.quarto-dark svg.mermaid-js .nodeLabel :is(p, code, span, div) {
   color: inherit !important;
 }
+
+/* Edges and edge labels: mermaid draws them with its own lightgrey
+   inside each SVG (ID selectors), which is faint on the Wall White
+   panel, so force Shade in both modes */
+svg.mermaid-js .flowchart-link,
+svg.mermaid-js path.relation,
+svg.mermaid-js .messageLine0,
+svg.mermaid-js .messageLine1 {
+  stroke: #292925 !important;
+}
+
+svg.mermaid-js marker path,
+svg.mermaid-js .arrowheadPath,
+svg.mermaid-js .arrowMarkerPath {
+  fill: #292925 !important;
+  stroke: #292925 !important;
+}
+
+svg.mermaid-js .edgeLabel,
+svg.mermaid-js .edgeLabel :is(p, span, div),
+svg.mermaid-js .labelBkg {
+  color: #292925 !important;
+  background-color: #F5F7F6 !important;
+}
+
+svg.mermaid-js .edgeLabel rect {
+  fill: #F5F7F6 !important;
+}
