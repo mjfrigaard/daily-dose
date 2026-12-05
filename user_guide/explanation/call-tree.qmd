@@ -11,9 +11,7 @@ import daily_dose
 from callgrove import call_tree_dir
 
 pkg = Path(daily_dose.__file__).parent
-call_tree_dir(pkg, root="server")
+call_tree_dir(pkg, root="app")
 ```
 
-Each node under `server` is a reactive function defined inside it. Both button handlers are named `_`, so the second one is labeled `server._#2`. The first handler draws a random workout with `random_workout()`, the second finds today's workouts with `on_this_day()`, and `results()` renders whichever list was picked as cards with `workout_card()`.
-
-The tree starts at `server()` because the app is built with `App(app_ui, server)` at the top level of `app.py`, so there is no factory function for `callgrove` to start from.
+The root is the `app = App(app_ui, server)` assignment in `app.py`, shown as `daily_dose.app:app`. Each node under `server` is a reactive function defined inside it. Both button handlers are named `_`, so each is labeled by the button it waits for. The `random_btn` handler draws a random workout with `random_workout()`, the `today_btn` handler finds today's workouts with `on_this_day()`, and `results()` renders whichever list was picked as cards with `workout_card()`.
