@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "mypy", "ruff", "great-docs", "Pillow"]
+dev = ["pytest", "pytest-cov", "mypy", "ruff", "great-docs", "Pillow", "callgrove @ git+https://github.com/mjfrigaard/callgrove"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/daily_dose"]
@@ -33,3 +33,6 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--cov=src --cov-report=term-missing"
+
+[tool.hatch.metadata]
+allow-direct-references = true
