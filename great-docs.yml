@@ -491,14 +491,14 @@ reference:
 #   dark: "#60a5fa"
 # navbar_color: null
 
-# Export Commodity palette (Irving Cox, Jr.); fonts and the rest are in
+# Watchbird palette (Robert Sheckley); fonts and the rest are in
 # docs-theme.css
 accent_color:
-  light: "#9E220B"   # Trade Red
-  dark: "#E67D1B"    # Planet Orange
+  light: "#9A322B"   # Area Blast Red
+  dark: "#C2AD9C"    # Hangar Sand
 navbar_color:
-  light: "#F8F8F7"   # Title White
-  dark: "#2A0907"    # Cargo Maroon, deepened
+  light: "#FCF6E5"   # Ivory
+  dark: "#140E0C"    # Soot, deepened
 site:
   css: docs-theme.css
 
