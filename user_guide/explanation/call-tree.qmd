@@ -1,17 +1,80 @@
 ---
-title: "Call Tree"
+title: "Call tree"
+jupyter: python3
 ---
 
-The app's server is small, but it still reaches into `core.py` for every workout it shows. [`callgrove`](https://mjfrigaard.github.io/callgrove/) reads the source files and draws which functions call which, without running the app. The cell below runs on every docs build, so the tree always matches the package:
-
 ```{python}
+#| label: setup
+#| include: false
+import ast
 from pathlib import Path
 
-import daily_dose
 from callgrove import call_tree_dir
 
-pkg = Path(daily_dose.__file__).parent
-call_tree_dir(pkg, root="app")
+
+def find_root(start: Path) -> Path:
+    """Walk up from the page to the folder that holds pyproject.toml."""
+    for folder in [start, *start.parents]:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    raise FileNotFoundError("No pyproject.toml above " + str(start))
+
+
+ROOT = find_root(Path.cwd().resolve())
+SRC = next(p for p in sorted((ROOT / "src").iterdir()) if (p / "__init__.py").is_file())
+
+
+def exported(src: Path) -> list[str]:
+    """The functions in __all__, read from the source without importing it.
+
+    Classes and constants in __all__ are left out; they have no call tree.
+    """
+    functions = {
+        node.name
+        for path in src.rglob("*.py")
+        for node in ast.parse(path.read_text(encoding="utf-8")).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    for node in ast.walk(ast.parse((src / "__init__.py").read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
+        ):
+            names = [e.value for e in node.value.elts if isinstance(e, ast.Constant)]
+            return [n for n in names if n in functions]
+    return []
+
+
+# An app-package starts from create_app(); a package shows one tree for each
+# exported function. Set ROOTS by hand to choose other entry points (the
+# exported() helper is then unused and can be deleted).
+ROOTS: list[str] = ["app"]  # daily-dose builds a module level `app = App(...)`, not create_app()
+if not ROOTS:
+    try:
+        call_tree_dir(SRC, root="create_app")
+        ROOTS = ["create_app"]
+    except (ValueError, LookupError):
+        ROOTS = exported(SRC)
 ```
 
-The root is the `app = App(app_ui, server)` assignment in `app.py`, shown as `daily_dose.app:app`. Each node under `server` is a reactive function defined inside it. Both button handlers are named `_`, so each is labeled by the button it waits for. The `random_btn` handler draws a random workout with `random_workout()`, the `today_btn` handler finds today's workouts with `on_this_day()`, and `results()` renders whichever list was picked as cards with `workout_card()`.
+[`callgrove`](https://mjfrigaard.github.io/callgrove/) reads the source files in `src/` and draws which functions call which, without importing or running them. The trees below are built on every docs build, so they always match the code. The root is the `app = App(app_ui, server)` assignment in `app.py`, shown as `daily_dose.app:app`. Each node under `server` is a reactive function defined inside it. Both button handlers are named `_`, so each is labeled by the button it waits for. The `random_btn` handler draws a random workout with `random_workout()`, the `today_btn` handler finds today's workouts with `on_this_day()`, and `results()` renders whichever list was picked as cards with `workout_card()`.
+
+```{python}
+#| label: trees
+#| echo: false
+#| output: asis
+for root in ROOTS:
+    try:
+        tree = call_tree_dir(SRC, root=root)
+    except (ValueError, LookupError) as err:
+        print(f"`{root}`: no tree ({err}).\n")
+        continue
+    print(f"### `{root}`\n\n```\n{tree}\n```\n")
+```
+
+Draw a tree yourself:
+
+```python
+from callgrove import call_tree_dir
+
+call_tree_dir("src/daily_dose", root="app")
+```

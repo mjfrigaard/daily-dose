@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "mypy", "ruff", "great-docs", "Pillow", "callgrove @ git+https://github.com/mjfrigaard/callgrove"]
+dev = ["pytest", "pytest-cov", "mypy", "ruff", "great-docs", "Pillow", "radon", "callgrove @ git+https://github.com/mjfrigaard/callgrove"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/daily_dose"]

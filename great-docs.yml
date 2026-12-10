@@ -491,14 +491,14 @@ reference:
 #   dark: "#60a5fa"
 # navbar_color: null
 
-# The Veldt palette (The Saturday Evening Post, September 23, 1950); fonts
-# and the rest are in docs-theme.css
+# Export Commodity palette (Irving Cox, Jr.); fonts and the rest are in
+# docs-theme.css
 accent_color:
-  light: "#BC4E22"   # Lion Rust
-  dark: "#E68926"    # Savanna Gold
+  light: "#9E220B"   # Trade Red
+  dark: "#E67D1B"    # Planet Orange
 navbar_color:
-  light: "#EEF2F0"   # Wall White
-  dark: "#1E1E1B"    # Shade, deepened
+  light: "#F8F8F7"   # Title White
+  dark: "#2A0907"    # Cargo Maroon, deepened
 site:
   css: docs-theme.css
 

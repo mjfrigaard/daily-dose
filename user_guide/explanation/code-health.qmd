@@ -1,0 +1,121 @@
+---
+title: "Code health"
+jupyter: python3
+---
+
+```{python}
+#| label: setup
+#| include: false
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from IPython.display import Markdown, display
+
+
+def find_root(start: Path) -> Path:
+    """Walk up from the page to the folder that holds pyproject.toml."""
+    for folder in [start, *start.parents]:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    raise FileNotFoundError("No pyproject.toml above " + str(start))
+
+
+ROOT = find_root(Path.cwd().resolve())
+PKG = next(p.name for p in sorted((ROOT / "src").iterdir()) if (p / "__init__.py").is_file())
+
+# Run the tests and coverage only in CI or when asked, so a local docs
+# preview does not run the whole suite.
+RUN_TESTS = os.environ.get("CI") == "true" or os.environ.get("DOCS_RUN_TESTS") == "true"
+try:
+    import pytest_cov  # noqa: F401
+except ImportError:
+    RUN_TESTS = False
+```
+
+```{python}
+#| label: not-run
+#| echo: false
+#| output: asis
+if not RUN_TESTS:
+    print("> This page was built outside CI (or without pytest-cov), so the tests and coverage did not run. Set `DOCS_RUN_TESTS=true` to run them.")
+```
+
+## Tests
+
+The tests in `tests/` come in three layers:
+
+| Layer | What it tests | Tool | In coverage |
+|---|---|---|---|
+| Utilities | Shiny free functions (data, formatting, plots) | `pytest` | yes |
+| Modules | `@module.server` functions, in process | `shiny.testserver.test_server()` | yes |
+| End to end | The running app in a browser | `shiny.playwright` (marked `e2e`) | no |
+
+daily-dose has only the first layer so far. `test_core.py` checks the workout helpers (`random_workout()` is seedable and `on_this_day()` matches the same date across years), `test_data.py` checks the bundled workouts file (1,001 workouts, every date well formed), and `test_build_workouts_data.py` checks the script that builds that file from the R Markdown sources. There are no `test_server()` or Playwright tests yet, so the server in `app.py` and `workout_card()` are not covered.
+
+End-to-end tests run the app in a separate process, so they never count toward coverage. When they are added, mark them `e2e`; this page leaves them out (`-m "not e2e"`).
+
+Run the tests and measure line and branch coverage with `pytest-cov`. A failing test is reported here; it does not stop the docs build:
+
+```{python}
+#| label: pytest
+#| echo: false
+cov_file = Path(tempfile.mkdtemp()) / "coverage.json"
+if RUN_TESTS:
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         f"--cov={PKG}", "--cov-branch", f"--cov-report=json:{cov_file}",
+         "--cov-report=", "-m", "not e2e", "--tb=line", "--color=no"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    # Keep the failures and the summary line; a project's own pytest
+    # settings may add other reports to the output
+    lines = result.stdout.strip().splitlines()
+    shown = [ln for ln in lines if ln.startswith(("FAILED", "ERROR"))]
+    print("\n".join(shown + lines[-1:]))
+```
+
+## Coverage
+
+```{python}
+#| label: coverage
+#| echo: false
+#| output: asis
+if RUN_TESTS and cov_file.is_file():
+    report = json.loads(cov_file.read_text())
+    print("| File | Statements | Missed | Branches | Partial | Coverage |")
+    print("|---|---:|---:|---:|---:|---:|")
+    for name, data in sorted(report["files"].items()):
+        s = data["summary"]
+        print(f"| `{name}` "
+              f"| {s['num_statements']} | {s['missing_lines']} "
+              f"| {s.get('num_branches', 0)} | {s.get('num_partial_branches', 0)} "
+              f"| {s['percent_covered']:.1f}% |")
+    t = report["totals"]
+    print(f"| Total | {t['num_statements']} | {t['missing_lines']} "
+          f"| {t.get('num_branches', 0)} | {t.get('num_partial_branches', 0)} "
+          f"| {t['percent_covered']:.1f}% |")
+```
+
+Files with no covered lines:
+
+```{python}
+#| label: zero_coverage
+#| echo: false
+#| output: asis
+if RUN_TESTS and cov_file.is_file():
+    zero = [n for n, d in sorted(report["files"].items())
+            if d["summary"]["covered_lines"] == 0 and d["summary"]["num_statements"] > 0]
+    print("\n".join(f"* `{n}`" for n in zero) if zero else "None. Every file has covered lines.")
+```
+
+Run the same report locally:
+
+```bash
+python -m pytest -m "not e2e" --cov=daily_dose --cov-branch --cov-report=term-missing
+```
+
+[Code complexity](code-complexity.qmd) covers the size and complexity of the code.

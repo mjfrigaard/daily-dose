@@ -1,0 +1,24 @@
+# .github/workflows/tests.yml
+# Runs the tests with coverage on every push and pull request.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install the package and test tools
+        run: python -m pip install -e ".[dev]"
+
+      - name: Tests with coverage
+        run: python -m pytest --cov=daily_dose --cov-branch --cov-report=term-missing

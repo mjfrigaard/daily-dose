@@ -1,0 +1,149 @@
+---
+title: "Code complexity"
+jupyter: python3
+---
+
+```{python}
+#| label: setup
+#| include: false
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+
+def find_root(start: Path) -> Path:
+    """Walk up from the page to the folder that holds pyproject.toml."""
+    for folder in [start, *start.parents]:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    raise FileNotFoundError("No pyproject.toml above " + str(start))
+
+
+ROOT = find_root(Path.cwd().resolve())
+SRC = next(p for p in sorted((ROOT / "src").iterdir()) if (p / "__init__.py").is_file())
+TESTS = ROOT / "tests"
+SCC = shutil.which("scc")
+try:
+    from radon.complexity import cc_rank, cc_visit
+    HAS_RADON = True
+except ImportError:
+    HAS_RADON = False
+
+
+def scc_files(path: Path) -> list[dict]:
+    """Per-file counts from scc, for Python files only."""
+    out = subprocess.run([SCC, "--by-file", "--format", "json", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return [f for lang in json.loads(out) if lang["Name"] == "Python" for f in lang["Files"]]
+```
+
+Test coverage shows which lines run during the tests. It doesn't show where the code is hardest to read and change. This page fills that gap: [`scc`](https://github.com/boyter/scc) counts the lines, comments, and cyclomatic complexity of each source file, [`radon`](https://radon.readthedocs.io/) grades the complexity of each function, and a name search lists the functions no test mentions.
+
+```{python}
+#| label: no-tools
+#| echo: false
+#| output: asis
+missing = [name for name, ok in (("scc", SCC), ("radon", HAS_RADON)) if not ok]
+if missing:
+    print("> This page was built without " + " or ".join(f"`{m}`" for m in missing)
+          + ", so part of the report is empty.")
+```
+
+## Metrics and thresholds
+
+The table below compares each metric to the threshold that raises a flag.
+
+```{python}
+#| label: metrics
+#| echo: false
+#| output: asis
+if SCC:
+    src = scc_files(SRC)
+    tests = scc_files(TESTS) if TESTS.is_dir() else []
+    code = sum(f["Code"] for f in src)
+    comments = sum(f["Comment"] for f in src)
+    cx = sum(f["Complexity"] for f in src)
+    test_code = sum(f["Code"] for f in tests)
+    top = max(src, key=lambda f: f["Complexity"])
+    rows = [
+        ("Source files", len(src), ""),
+        ("Source lines of code", code, ""),
+        ("Comment %", f"{100 * comments / max(code + comments, 1):.1f}", "< 15"),
+        ("Test:Code", f"{test_code / max(code, 1):.2f}", "< 0.5"),
+        ("Complexity per 100 SLOC", f"{100 * cx / max(code, 1):.1f}", ""),
+        ("Most complex file", f"`{Path(top['Location']).name}` ({top['Complexity']})", "complexity > 60"),
+        ("Files over 300 SLOC", sum(f["Code"] > 300 for f in src), "> 0"),
+    ]
+    print("| Metric | Value | Flag when |")
+    print("|---|---|---|")
+    for metric, value, flag in rows:
+        print(f"| {metric} | {value} | {flag} |")
+```
+
+## Most complex files
+
+The table below lists the source files from the highest cyclomatic complexity (the number of independent paths through the code) to the lowest. `core.py` sits near the top because it holds the workout logic: loading the bundled data, picking a random workout, and matching today's month and day across years.
+
+```{python}
+#| label: files
+#| echo: false
+#| output: asis
+if SCC:
+    print("| File | Code | Comments | Complexity | Complexity per 100 lines |")
+    print("|---|---:|---:|---:|---:|")
+    for f in sorted(src, key=lambda f: -f["Complexity"]):
+        rel = Path(f["Location"]).resolve().relative_to(SRC)
+        print(f"| `{rel}` | {f['Code']} | {f['Comment']} | {f['Complexity']} "
+              f"| {100 * f['Complexity'] / max(f['Code'], 1):.1f} |")
+```
+
+## Most complex functions
+
+`radon` grades each function from A (simple) to F (very complex). Functions graded C (complexity 11) or worse are listed below.
+
+```{python}
+#| label: functions
+#| echo: false
+#| output: asis
+if HAS_RADON:
+    blocks = []
+    for path in sorted(SRC.rglob("*.py")):
+        for b in cc_visit(path.read_text(encoding="utf-8")):
+            blocks.append((b.complexity, str(path.relative_to(SRC)), b.fullname))
+    hard = sorted((b for b in blocks if b[0] > 10), reverse=True)
+    if hard:
+        print("| Function | File | Complexity | Grade |")
+        print("|---|---|---:|---|")
+        for c, file, name in hard:
+            print(f"| `{name}` | `{file}` | {c} | {cc_rank(c)} |")
+    else:
+        print(f"All {len(blocks)} functions and methods are graded A or B.")
+```
+
+## Untested functions
+
+Any function whose name never appears in a file under `tests/` is listed below. Names that start with `_` are left out.
+
+```{python}
+#| label: untested
+#| echo: false
+#| output: asis
+test_text = "\n".join(p.read_text(encoding="utf-8") for p in TESTS.rglob("*.py")) if TESTS.is_dir() else ""
+defs = sorted({name for p in SRC.rglob("*.py")
+               for name in re.findall(r"^\s*(?:async\s+)?def\s+([A-Za-z]\w*)",
+                                      p.read_text(encoding="utf-8"), re.M)})
+untested = [d for d in defs if not re.search(rf"\b{d}\b", test_text)]
+print("\n".join(f"* `{d}`" for d in untested) if untested
+      else "Every function is named in at least one test file.")
+```
+
+This list comes from a name match, not line coverage. See [Code health](code-health.qmd) for line coverage with `pytest-cov`.
+
+## Reproducing the report
+
+```bash
+scc --by-file src/daily_dose
+radon cc -s -n C src/daily_dose
+```

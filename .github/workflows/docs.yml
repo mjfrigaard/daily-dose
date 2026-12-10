@@ -28,6 +28,11 @@ jobs:
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      - name: Install scc   # Go is preinstalled on ubuntu-latest
+        run: |
+          go install github.com/boyter/scc/v3@latest
+          echo "$HOME/go/bin" >> $GITHUB_PATH
+
       - name: Build docs
         run: great-docs build
 
