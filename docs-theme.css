@@ -181,6 +181,17 @@ body.quarto-dark svg.mermaid-js .nodeLabel :is(p, code, span, div) {
   color: inherit !important;
 }
 
+/* Dark subgraphs: add `class <id> darkgroup` (with a `classDef
+   darkgroup` line) to paint the subgraph title light */
+body svg.mermaid-js .cluster.darkgroup .cluster-label .nodeLabel,
+body svg.mermaid-js .cluster.darkgroup .cluster-label .nodeLabel :is(p, span, div, strong) {
+  color: #f6f0c6 !important;
+}
+
+body svg.mermaid-js .cluster.darkgroup .cluster-label text {
+  fill: #f6f0c6 !important;
+}
+
 /* Edges and edge labels: mermaid draws them with its own lightgrey
    inside each SVG (ID selectors), which is faint on the Ivory
    panel, so force Soot in both modes */
